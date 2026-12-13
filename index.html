@@ -2944,6 +2944,33 @@ PASSAGES.push(
 
 /* ================= PICTURE MODELS: bar models, area models, comparison bars, remainders ================= */
 const TG_INK='#4a1f45';
+
+/* ===== Comparing Fractions gets its own section on the home screen ===== */
+const CMP_IDS=['cmpUnamb','cmpBench','cmpMiss','cmpSame','fracLine'];
+const CMP_SK={cmpUnamb:'Compare: unambiguous',cmpBench:'Compare: benchmark',cmpMiss:'Compare: missing parts',cmpSame:'Compare: same top or bottom',fracLine:'Fractions on a number line'};
+const CMP_TIP={cmpUnamb:'More shaded parts AND bigger parts',cmpBench:'Is it over or under one half?',cmpMiss:'Compare what is MISSING',cmpSame:'Same bottom? Bigger top wins',fracLine:'Before 1, exactly 1, or past 1?'};
+function cmpStart(qs){if(!qs||qs.length<3){startArea('Math');return;}
+  curArea='Math';extraMode=true;combo=0;qs.forEach(q=>q.boss=false);qs[qs.length-1].boss=true;Q=qs;qi=0;score=0;
+  const ov=document.getElementById('mapOv');if(ov&&typeof mapClose==='function')mapClose();
+  show('play');renderQ();}
+function cmpPractice(id){const keys=id?[CMP_SK[id]]:CMP_IDS.map(i=>CMP_SK[i]);
+  cmpStart(mapQs({steps:keys.map(k=>({sk:[['Math',k]]}))},null));}
+{const _rhC=renderHome;renderHome=function(){_rhC.apply(this,arguments);const h=$('home');if(!h)return;
+  let c=document.getElementById('cmpCard');if(c)c.remove();
+  c=document.createElement('div');c.id='cmpCard';c.className='card';
+  c.style.cssText='text-align:center;background:linear-gradient(#e9fbff,#ffeaf6);border:3px solid #2fbccf';
+  const left=CMP_IDS.filter(i=>!lsDone(i)).length;
+  c.innerHTML=`<div style="font-weight:900;color:#13798c;font-size:18px">📊 Comparing Fractions</div>
+   <div class="note">The 4 strategies from your notes page, plus putting fractions on the number line.${left?` <b style="color:#e0556b">${left} new lesson${left>1?'s':''}!</b>`:' <b>All watched ⭐</b>'}</div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px">${CMP_IDS.map(id=>{const L=LESSONS[id],d=lsDone(id);
+     return `<button class="btn ${d?'ghost':''}" data-cls="${id}" style="margin:0;font-size:14px;padding:8px 6px;line-height:1.15">${L.e} ${L.n.replace('Compare: ','')}<br><small style="opacity:.85">${CMP_TIP[id]}</small><br><small>${d?'✔ Watched':'⭐ Watch me!'}</small></button>`;}).join('')}</div>
+   <button class="btn" id="cmpPracAll" style="margin-top:10px;background:#2fbccf">🎯 Practice comparing ▶</button>
+   <div class="note" style="margin-top:4px">Tap any lesson above, or practice all five mixed together.</div>`;
+  const fl=document.getElementById('flCard');
+  if(fl&&fl.parentNode===h)h.insertBefore(c,fl); else {const shop=document.getElementById('shopBtn');if(shop&&shop.parentNode===h)shop.insertAdjacentElement('afterend',c);else h.appendChild(c);}
+  c.querySelectorAll('[data-cls]').forEach(b=>b.onclick=()=>lessonOpen(b.dataset.cls,()=>{renderHome();cmpPractice(b.dataset.cls);}));
+  const pa=document.getElementById('cmpPracAll');if(pa)pa.onclick=()=>cmpPractice(null);};}
+
 function tgSvg(inner,h){return `<svg viewBox="0 0 360 ${h}" width="100%" style="max-width:520px;display:block;margin:6px auto">${inner}</svg>`;}
 function tgT(x,y,t,sz,col,anchor){return `<text x="${x}" y="${y}" text-anchor="${anchor||'middle'}" font-size="${sz||16}" font-weight="900" fill="${col||TG_INK}">${t}</text>`;}
 function tgBrace(x1,x2,y,up){const m=(x1+x2)/2,d=up?-8:8;return `<path d="M${x1} ${y} v${d} H${m-6} l6 ${d} l6 ${-d} H${x2} v${-d}" fill="none" stroke="${TG_INK}" stroke-width="2" stroke-linejoin="round"/>`;}
