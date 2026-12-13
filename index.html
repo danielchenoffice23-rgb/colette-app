@@ -1402,6 +1402,246 @@ EDIT.push(
 
 /* ---- Focus practice: weak skills show up more until she has them ---- */
 const FOCUS_ON={Math:['Equivalent fractions','Fractions','Adding fractions','Division'],Shapes:['Triangles','Angles','Perimeter'],Edit:['Subject-verb agreement','Possessives']};
+
+/* ===== Comparing Fractions: the 4 class strategies + the number line (Dec 13) ===== */
+const cfN={2:'halves',3:'thirds',4:'fourths',5:'fifths',6:'sixths',7:'sevenths',8:'eighths',9:'ninths',10:'tenths',11:'elevenths',12:'twelfths',15:'fifteenths',16:'sixteenths',20:'twentieths'};
+const cfP=d=>cfN[d]||(d+'ths');
+const cfU=d=>{const w=cfP(d);return w[0].toUpperCase()+w.slice(1);};
+const cfMix=(n,d)=>{const w=Math.floor(n/d),r=n%d;return r?(w?`${w} and ${r}/${d}`:`${r}/${d}`):String(w);};
+/* number line for lesson slides (viewBox 400 wide) */
+const nlS=(hi,dots,star)=>{const X=v=>40+(320/hi)*v;
+  let s=`<line x1="40" y1="62" x2="${X(hi)}" y2="62" stroke="#b04dff" stroke-width="5" stroke-linecap="round"/>`;
+  for(let k=0;k<=hi;k++)s+=`<line x1="${X(k)}" y1="46" x2="${X(k)}" y2="78" stroke="#4a1f45" stroke-width="4"/><text x="${X(k)}" y="102" font-size="19" font-weight="900" fill="#4a1f45" text-anchor="middle">${k}</text>`;
+  (dots||[]).forEach(([v,lab,col])=>{s+=`<circle cx="${X(v)}" cy="62" r="8" fill="${col||'#ff2d87'}"/><text x="${X(v)}" y="32" font-size="18" font-weight="900" fill="${col||'#ff2d87'}" text-anchor="middle">${lab}</text>`;});
+  if(star!==undefined)s+=`<text x="${X(star)}" y="36" font-size="26" text-anchor="middle">⭐</text>`;
+  return flSvg(s,112);};
+/* number line for practice questions (viewBox 340 wide) */
+const qnl=(hi,dots,star)=>{const X=v=>24+(292/hi)*v;
+  let s=`<line x1="24" y1="56" x2="${X(hi)}" y2="56" stroke="#b04dff" stroke-width="4" stroke-linecap="round"/>`;
+  for(let k=0;k<=hi;k++)s+=`<line x1="${X(k)}" y1="42" x2="${X(k)}" y2="70" stroke="#4a1f45" stroke-width="4"/><text x="${X(k)}" y="92" font-size="17" font-weight="900" fill="#4a1f45" text-anchor="middle">${k}</text>`;
+  (dots||[]).forEach(([v,lab,col])=>{s+=`<circle cx="${X(v)}" cy="56" r="7" fill="${col||'#ff2d87'}"/><text x="${X(v)}" y="28" font-size="17" font-weight="900" fill="${col||'#ff2d87'}" text-anchor="middle">${lab}</text>`;});
+  if(star!==undefined)s+=`<text x="${X(star)}" y="32" font-size="24" text-anchor="middle">⭐</text>`;
+  return SV(s,340,104);};
+
+const CMPLS={
+ cmpUnamb:{e:'🔍',n:'Compare: Unambiguous',area:'Math',keys:['Math:Compare: unambiguous'],slides:[
+  {h:'🔍 The Unambiguous Strategy',v:flSvg(fBar(14,1,9,'#ffb3dc')+fBar(74,4,6,'#d2f7e6'),130),
+   t:'Sometimes one fraction wins in BOTH ways at once, and you can just see it. That is the <b>unambiguous</b> strategy. Unambiguous means "there is no doubt about it".'},
+  {h:'Way 1: more shaded parts',v:flBig('1/9 → <span style="color:#b04dff">1</span> shaded<br>4/6 → <span style="color:#ff2d87">4</span> shaded'),
+   t:'Look at the TOP numbers. 1/9 has 1 shaded part. 4/6 has 4 shaded parts. So 4/6 has more shaded parts.'},
+  {h:'Way 2: bigger parts',v:flSvg(fBar(14,0,9,'#ffb3dc','ninths')+fBar(74,0,6,'#d2f7e6','sixths'),130),
+   t:'Now look at the BOTTOM numbers. A SMALLER bottom means fewer pieces in the whole, so each piece is BIGGER. Sixths are bigger than ninths, so 4/6 also has bigger parts.'},
+  {h:'Both ways point the same way',v:flBig('1/9 <span style="color:#2fbf6b">&lt;</span> 4/6'),
+   t:'4/6 has more shaded parts AND bigger parts. When both ways pick the same fraction, that fraction is the bigger one. No doubt about it, and no other work to do!'},
+  {h:'When you may NOT use it',v:flSvg(fBar(14,5,6,'#ffb3dc')+fBar(74,3,4,'#d2f7e6'),130),
+   t:'Careful! 5/6 has more shaded parts, but 3/4 has bigger parts. The two ways DISAGREE, so this strategy cannot decide. When that happens, use the benchmark strategy or make the tops or bottoms match.'}],
+  check:[{q:'Which has BIGGER parts: 2/5 or 2/9?',c:['2/5','2/9','They are the same'],a:0,hint:'A smaller bottom number means fewer, bigger pieces. Fifths are bigger than ninths.'},
+   {q:'Which is GREATER: 1/8 or 5/6?',c:['5/6','1/8','They are equal'],a:0,hint:'5/6 has more shaded parts AND bigger parts, so it wins both ways.'},
+   {q:'Can the unambiguous strategy compare 5/8 and 2/3?',c:['No, the two ways disagree','Yes, 5/8 wins both ways','Yes, 2/3 wins both ways'],a:0,hint:'5/8 has more shaded parts, but 2/3 has bigger parts. They disagree.'}]},
+
+ cmpBench:{e:'🎯',n:'Compare: Benchmark',area:'Math',keys:['Math:Compare: benchmark'],slides:[
+  {h:'🎯 The Benchmark Strategy',v:nlS(1,[[0.5,'½','#b04dff'],[0.7,'7/10','#2fbf6b'],[0.375,'3/8','#ff2d87']]),
+   t:'A benchmark is a landmark you measure against. The handiest one is <b>one half</b>. If one fraction is above one half and the other is below it, you already know the answer.'},
+  {h:'Find the half mark',v:flBig('7/<span style="color:#b04dff">10</span> → half of 10 is <span style="color:#ff2d87">5</span>'),
+   t:'To test a fraction against one half, cut the BOTTOM number in half. That is the half mark. For tenths, half of 10 is 5, so 5/10 is exactly one half.'},
+  {h:'Above or below?',v:flSvg(fBar(14,7,10,'#ffb3dc','7/10')+fBar(74,5,10,'#e9dcff','5/10'),130),
+   t:'Now compare the TOP number with the half mark. The top is 7, and 7 is more than 5, so 7/10 is GREATER than one half.'},
+  {h:'Now the other one',v:flSvg(fBar(14,3,8,'#ffb3dc','3/8')+fBar(74,4,8,'#e9dcff','4/8'),130),
+   t:'For 3/8: half of 8 is 4. The top is 3, and 3 is less than 4, so 3/8 is LESS than one half.'},
+  {h:'One above, one below',v:nlS(1,[[0.5,'½','#b04dff'],[0.7,'7/10','#2fbf6b'],[0.375,'3/8','#ff2d87']]),
+   t:'7/10 is above one half and 3/8 is below it. Anything above one half beats anything below it, so 7/10 is greater than 3/8. You never had to find a common bottom number!'},
+  {h:'One whole is a benchmark too',v:flBig('<span style="font-size:21px">top &lt; bottom → under 1<br>top = bottom → exactly 1<br>top &gt; bottom → over 1</span>'),
+   t:'One whole works as a benchmark as well. If the top is smaller than the bottom, the fraction is less than 1. If they match, it is exactly 1. If the top is bigger, it is more than 1. You will use this on the number line.'}],
+  check:[{q:'Is 5/12 greater or less than one half?',c:['Less than one half','Greater than one half','Exactly one half'],a:0,hint:'Half of 12 is 6. The top is 5, and 5 is less than 6.'},
+   {q:'Which is GREATER: 2/7 or 9/16?',c:['9/16','2/7','They are equal'],a:0,hint:'2/7 is below one half, and 9/16 is above it (half of 16 is 8).'},
+   {q:'Is 8/8 less than 1, exactly 1, or more than 1?',c:['Exactly 1','Less than 1','More than 1'],a:0,hint:'The top and the bottom match, so you have every piece of the whole.'}]},
+
+ cmpMiss:{e:'🧩',n:'Compare: Missing Parts',area:'Math',keys:['Math:Compare: missing parts'],slides:[
+  {h:'🧩 Missing Parts Strategy',v:flSvg(fBar(14,10,12,'#ffb3dc','10/12')+fBar(74,4,6,'#d2f7e6','4/6'),130),
+   t:'Some fractions are ALMOST a whole. Instead of looking at what IS there, look at what is MISSING. The one missing LESS is the bigger fraction.'},
+  {h:'What is missing?',v:flBig('10/12 is missing <span style="color:#ff2d87">2/12</span><br>4/6 is missing <span style="color:#ff2d87">2/6</span>'),
+   t:'10/12 needs 2 more twelfths to be a whole. 4/6 needs 2 more sixths. Both are missing 2 pieces, so now look at the SIZE of those missing pieces.'},
+  {h:'Which missing piece is bigger?',v:flSvg(fBar(14,0,12,'#ffb3dc','twelfths')+fBar(74,0,6,'#d2f7e6','sixths'),130),
+   t:'A sixth is bigger than a twelfth. So 4/6 is missing the BIGGER parts, which means it has further to go before it reaches a whole.'},
+  {h:'Missing less = bigger',v:flBig('10/12 <span style="color:#2fbf6b">&gt;</span> 4/6'),
+   t:'10/12 is missing the smaller parts, so it is closer to a whole. Closer to the whole means bigger. 10/12 is greater than 4/6.'},
+  {h:'Extra parts work the same way',v:nlS(2,[[14/12,'14/12','#ff2d87'],[1.4,'7/5','#2fbf6b']]),
+   t:'Past a whole, count the EXTRA pieces instead. 14/12 is one whole and 2 extra twelfths. 7/5 is one whole and 2 extra fifths. Fifths are bigger, so 7/5 reaches further right: 7/5 is greater.'}],
+  check:[{q:'How much is missing from a whole in 7/8?',c:['1/8','7/8','1/7'],a:0,hint:'8/8 would be a whole. 8 − 7 = 1 piece is missing.'},
+   {q:'Which is GREATER: 9/10 or 5/6?',c:['9/10','5/6','They are equal'],a:0,hint:'9/10 is missing 1/10 and 5/6 is missing 1/6. A tenth is smaller, so 9/10 is missing less.'},
+   {q:'Which is GREATER: 9/8 or 5/4?',c:['5/4','9/8','They are equal'],a:0,hint:'9/8 is 1 whole and 1 extra eighth. 5/4 is 1 whole and 1 extra fourth. A fourth is bigger.'}]},
+
+ cmpSame:{e:'👯',n:'Compare: Match the Tops or Bottoms',area:'Math',keys:['Math:Compare: same top or bottom'],slides:[
+  {h:'👯 Make Something Match',v:flSvg(fBar(14,3,8,'#ffb3dc','3/8')+fBar(74,5,8,'#d2f7e6','5/8'),130),
+   t:'Fractions are easy to compare when something matches. If the BOTTOMS match, the pieces are the same size, so the bigger TOP wins. 5/8 beats 3/8 because 5 pieces is more than 3.'},
+  {h:'If the TOPS match, it flips!',v:flSvg(fBar(14,4,6,'#ffb3dc','4/6')+fBar(74,4,5,'#d2f7e6','4/5'),130),
+   t:'If the TOPS match, you have the same NUMBER of pieces, so the bigger pieces win. That means the SMALLER bottom wins. 4/5 beats 4/6, because fifths are bigger than sixths.'},
+  {h:'Make a common top',v:flBig('2/3 <span style="font-size:19px">× 2 on top AND bottom</span> → <span style="color:#ff2d87">4/6</span>'),
+   t:'To compare 2/3 and 4/5, make the tops match. The other fraction already has a 4 on top, so turn the 2 into a 4: 2 times 2 is 4, and 3 times 2 is 6. So 2/3 is the same as 4/6.'},
+  {h:'Now compare',v:flSvg(fBar(14,4,6,'#ffb3dc','4/6')+fBar(74,4,5,'#d2f7e6','4/5'),130),
+   t:'Now it is 4/6 against 4/5. The tops match, so the smaller bottom wins: 4/5 is bigger. That means 2/3 is LESS than 4/5.'},
+  {h:'Or make a common bottom',v:flBig('2/3 = <span style="color:#b04dff">10/15</span> · 4/5 = <span style="color:#b04dff">12/15</span>'),
+   t:'You could match the BOTTOMS instead. 3 times 5 is 15, and 5 times 3 is 15. That gives 10/15 and 12/15. Same answer: 12/15 is bigger, so 4/5 wins. Either way works, so pick whichever is easier.'}],
+  check:[{q:'Which is GREATER: 3/7 or 5/7?',c:['5/7','3/7','They are equal'],a:0,hint:'The bottoms match, so the bigger top wins.'},
+   {q:'Which is GREATER: 3/4 or 3/8?',c:['3/4','3/8','They are equal'],a:0,hint:'The tops match, so the SMALLER bottom wins. Fourths are bigger than eighths.'},
+   {q:'1/2 = ?/6',c:['3/6','2/6','1/6'],a:0,hint:'2 times 3 is 6, so do times 3 on top too: 1 times 3 is 3.'}]},
+
+ fracLine:{e:'📏',n:'Fractions on a Number Line',area:'Math',keys:['Math:Fractions on a number line'],slides:[
+  {h:'📏 Fractions on a Number Line',v:nlS(2,[[0.75,'3/4','#2fbf6b'],[1,'5/5','#b04dff'],[1.5,'3/2','#ff2d87']]),
+   t:'Every fraction has a home on the number line. The first question is always the same: is it <b>before 1</b>, <b>exactly 1</b>, or <b>past 1</b>?'},
+  {h:'The top-and-bottom test',v:flBig('<span style="font-size:21px">3/4 → top is smaller → <span style="color:#2fbf6b">before 1</span><br>5/5 → they match → <span style="color:#b04dff">exactly 1</span><br>9/8 → top is bigger → <span style="color:#ff2d87">past 1</span></span>'),
+   t:'If the top is SMALLER than the bottom, the fraction sits between 0 and 1. If they MATCH, it is exactly 1. If the top is BIGGER, it goes past 1. Do this test before you draw anything.'},
+  {h:'Turn it into a mixed number',v:flBig('9/8 = <span style="color:#ff2d87">1</span> and <span style="color:#ff2d87">1/8</span>'),
+   t:'When the top is bigger, pull out the wholes. 8 eighths make one whole, and there is 1 eighth left over. So 9/8 is 1 and 1/8, just a little bit past the 1.'},
+  {h:'The big trap: list order',v:nlS(2,[[7/9,'7/9','#2fbf6b'],[9/8,'9/8','#ff2d87'],[11/6,'11/6','#b04dff']]),
+   t:'Here is the trap. If a question lists 9/8, 11/6 and 7/9, do NOT put them on the line in that order! Test each one first. 9/8 and 11/6 are past 1, but 7/9 is BEFORE 1. So 7/9 goes first, on the left.'},
+  {h:'Same extra pieces? Bigger pieces go further',v:nlS(2,[[14/12,'14/12','#ff2d87'],[1.4,'7/5','#2fbf6b']]),
+   t:'14/12 is 1 whole and 2 extra twelfths. 7/5 is 1 whole and 2 extra fifths. Both have 2 extra pieces, but fifths are bigger, so 7/5 sits further to the right.'},
+  {h:'Fraction Fill: build one to fit',v:nlS(2,[],1.5),
+   t:'To BUILD a fraction that lands on a spot, work backwards. The star is halfway between 1 and 2, so you need a top BIGGER than the bottom. From the digits 1, 2, 3 and 4 you could make 3/2, because 3/2 is one and a half.'}],
+  check:[{q:'Is 7/9 before 1, exactly 1, or past 1?',c:['Before 1','Past 1','Exactly 1'],a:0,hint:'The top (7) is smaller than the bottom (9), so it is not even one whole yet.'},
+   {q:'Which comes FIRST (furthest left): 9/8, 11/6 or 7/9?',c:['7/9','9/8','11/6'],a:0,hint:'Test each one. Only 7/9 is less than 1.'},
+   {q:'13/12 is the same as…',c:['1 and 1/12','12 and 1/13','1 and 3/12'],a:0,hint:'12/12 makes one whole, and 1 twelfth is left over.'}]}
+};
+Object.values(CMPLS).forEach(L=>L.slides.forEach(s=>{if(!s.say)s.say=spokenText(s.t.replace(/(\d+)\/(\d+)/g,'$1 over $2')).replace(/\s+/g,' ');}));
+Object.assign(LESSONS,CMPLS);
+
+/* ---- lots of extra reps for the four strategies + the number line ---- */
+const CMPQ=[];
+const cfPair=()=>{const d=pickArr([3,4,5,6]),b=pickArr([8,9,10,12].filter(x=>x>d));const c=R(2,d-1),a=R(1,c-1);return [a,b,c,d];};
+CMPQ.push(
+ /* ---------- unambiguous ---------- */
+ {lv:2,fr:1,sk:'Compare: unambiguous',f:()=>{const [a,b,c,d]=cfPair();
+  return {skill:'Compare: unambiguous',q:`Which fraction is GREATER: <b>${a}/${b}</b> or <b>${c}/${d}</b>?`,html:SV(fBar(10,a,b,'#ffb3dc',`${a}/${b}`)+fBar(68,c,d,'#d2f7e6',`${c}/${d}`),390,118),
+   c:uniqC([`${c}/${d}`,`${a}/${b}`,'They are equal']),a:0,
+   why:`${c}/${d} wins BOTH ways: more shaded parts (${c} beats ${a}) and bigger parts (${cfP(d)} are bigger than ${cfP(b)}). When both ways agree you are done — that is the unambiguous strategy.`};}},
+ {lv:2,fr:1,sk:'Compare: unambiguous',f:()=>{const d=pickArr([3,4,5,6]),b=pickArr([8,9,10,12]),n1=R(1,d-1);let n2=R(1,b-1),gd=0;while(Math.abs(n1/d-n2/b)<1e-9&&gd++<30)n2=R(1,b-1);if(Math.abs(n1/d-n2/b)<1e-9)n2=n2===1?2:n2-1;
+  return {skill:'Compare: unambiguous',q:`Which fraction has <b>BIGGER parts</b>: ${n1}/${d} or ${n2}/${b}?`,
+   c:uniqC([`${n1}/${d}`,`${n2}/${b}`,'They are the same size']),a:0,
+   why:`Bigger parts come from the SMALLER bottom number. ${d} is smaller than ${b}, so ${cfP(d)} are bigger than ${cfP(b)}. Cutting a whole into fewer pieces makes each piece bigger.`};}},
+ {lv:2,fr:1,sk:'Compare: unambiguous',f:()=>{const b=pickArr([8,9,10,12]),d=pickArr([4,5,6]);const a=R(1,2),c=R(a+1,d-1);
+  return {skill:'Compare: unambiguous',q:`Which fraction has <b>MORE shaded parts</b>: ${a}/${b} or ${c}/${d}?`,
+   c:uniqC([`${c}/${d}`,`${a}/${b}`,'The same number']),a:0,
+   why:`"More shaded parts" just means the bigger TOP number. ${c} is more than ${a}, so ${c}/${d} has more shaded parts. (That alone does not always win — you also need bigger parts.)`};}},
+ {lv:2,fr:1,sk:'Compare: unambiguous',f:()=>{
+  if(Math.random()<.5){const [a,b,c,d]=cfPair();
+   return {skill:'Compare: unambiguous',q:`Can you use the unambiguous strategy to compare ${a}/${b} and ${c}/${d}?`,
+    c:['Yes — one wins both ways','No — the two ways disagree'],a:0,
+    why:`Yes. ${c}/${d} has more shaded parts (${c} beats ${a}) AND bigger parts (${cfP(d)} beat ${cfP(b)}), so it wins both ways. ${c}/${d} is greater.`};}
+  const [x,y]=pickArr([[[5,6],[3,4]],[[5,8],[2,3]],[[7,10],[3,4]],[[4,5],[3,4]],[[5,9],[2,3]],[[7,8],[4,5]]]);
+  return {skill:'Compare: unambiguous',q:`Can you use the unambiguous strategy to compare ${x[0]}/${x[1]} and ${y[0]}/${y[1]}?`,
+   c:['No — the two ways disagree','Yes — one wins both ways'],a:0,
+   why:`No. ${x[0]}/${x[1]} has more shaded parts (${x[0]} beats ${y[0]}), but ${y[0]}/${y[1]} has bigger parts (${cfP(y[1])} beat ${cfP(x[1])}). They disagree, so use the benchmark strategy or match the tops or bottoms instead.`};}},
+ /* ---------- benchmark ---------- */
+ {lv:2,fr:1,sk:'Compare: benchmark',f:()=>{const d=pickArr([6,8,10,12,16,5,7,9]);let n=R(1,d-1);const h=d/2;if(n===h)n=n+1>d-1?n-1:n+1;
+  const ans=n>h?'Greater than one half':'Less than one half';
+  return {skill:'Compare: benchmark',q:`Is <b>${n}/${d}</b> greater or less than one half?`,html:SV(fBar(10,n,d,'#ffb3dc',`${n}/${d}`)+fBar(68,1,2,'#e9dcff','½'),390,118),
+   c:uniqC([ans,n>h?'Less than one half':'Greater than one half','Exactly one half']),a:0,
+   why:`Half of the bottom number ${d} is ${h}. The top is ${n}, and ${n} is ${n>h?'more':'less'} than ${h}, so ${n}/${d} is ${n>h?'greater':'less'} than one half.`};}},
+ {lv:2,fr:1,sk:'Compare: benchmark',f:()=>{const lo=pickArr([[1,3],[2,7],[3,8],[2,5],[3,10],[1,4],[4,9],[5,12]]),hi=pickArr([[7,10],[5,8],[9,16],[3,5],[7,12],[2,3],[5,6],[3,4]]);
+  return {skill:'Compare: benchmark',q:`Use the benchmark strategy. Which is GREATER: <b>${lo[0]}/${lo[1]}</b> or <b>${hi[0]}/${hi[1]}</b>?`,
+   c:uniqC([`${hi[0]}/${hi[1]}`,`${lo[0]}/${lo[1]}`,'They are equal']),a:0,
+   why:`${lo[0]}/${lo[1]} is LESS than one half (half of ${lo[1]} is ${lo[1]/2}, and ${lo[0]} is under it). ${hi[0]}/${hi[1]} is GREATER than one half. Anything above one half beats anything below it, so ${hi[0]}/${hi[1]} wins.`};}},
+ {lv:2,fr:1,sk:'Compare: benchmark',f:()=>{const d=pickArr([4,6,8,10,12,16,20]);
+  return {skill:'Compare: benchmark',q:`Which fraction is EXACTLY one half?`,
+   c:uniqC([`${d/2}/${d}`,`${d/2-1}/${d}`,`${d/2+1}/${d}`,`1/${d}`]),a:0,
+   why:`Cut the bottom number in half: half of ${d} is ${d/2}. So ${d/2}/${d} is exactly one half. That number ${d/2} is the "half mark" you compare every top number against.`};}},
+ {lv:2,fr:1,sk:'Compare: benchmark',f:()=>{const d=pickArr([3,4,5,6,8,9,10,12]);const kind=pickArr(['under','equal','over']);
+  const n=kind==='under'?R(1,d-1):kind==='equal'?d:d+R(1,d);
+  const ans=kind==='under'?'Less than 1':kind==='equal'?'Exactly 1':'More than 1';
+  return {skill:'Compare: benchmark',q:`Is <b>${n}/${d}</b> less than 1, exactly 1, or more than 1?`,
+   c:uniqC([ans,'Less than 1','Exactly 1','More than 1']),a:0,
+   why:`Compare the top with the bottom. ${n} is ${kind==='under'?'SMALLER than':kind==='equal'?'THE SAME as':'BIGGER than'} ${d}, so ${n}/${d} is ${ans.toLowerCase()}.${kind==='over'?` It is ${cfMix(n,d)}.`:''}`};}},
+ /* ---------- missing parts ---------- */
+ {lv:2,fr:1,sk:'Compare: missing parts',f:()=>{const d=pickArr([5,6,8,9,10,12]),miss=R(1,2),n=d-miss;
+  return {skill:'Compare: missing parts',q:`How much is MISSING from one whole in <b>${n}/${d}</b>?`,html:SV(fBar(26,n,d,'#ffb3dc',`${n}/${d}`),390,76),
+   c:uniqC([`${miss}/${d}`,`${n}/${d}`,`${miss}/${n}`,`${d-miss-1}/${d}`]),a:0,
+   why:`A whole is ${d}/${d}. You have ${n} pieces, so ${d} − ${n} = ${miss} piece${miss>1?'s':''} ${miss>1?'are':'is'} missing: ${miss}/${d}.`};}},
+ {lv:2,fr:1,sk:'Compare: missing parts',f:()=>{const pair=pickArr([[6,10],[6,12],[4,8],[5,10],[3,6],[4,12],[5,8],[6,9]]);const [sd,bd]=pair;const miss=R(1,2);
+  const a=bd-miss,b=sd-miss;
+  return {skill:'Compare: missing parts',q:`Both are missing ${miss} piece${miss>1?'s':''}. Which is GREATER: <b>${a}/${bd}</b> or <b>${b}/${sd}</b>?`,html:SV(fBar(10,a,bd,'#ffb3dc',`${a}/${bd}`)+fBar(68,b,sd,'#d2f7e6',`${b}/${sd}`),390,118),
+   c:uniqC([`${a}/${bd}`,`${b}/${sd}`,'They are equal']),a:0,
+   why:`${a}/${bd} is missing ${miss}/${bd} and ${b}/${sd} is missing ${miss}/${sd}. ${cfU(bd)} are SMALLER than ${cfP(sd)}, so ${a}/${bd} is missing less. Missing less means closer to the whole, so ${a}/${bd} is greater.`};}},
+ {lv:2,fr:1,sk:'Compare: missing parts',f:()=>{const pair=pickArr([[6,10],[6,12],[4,8],[5,10],[3,6],[4,12],[5,8]]);const [sd,bd]=pair;const miss=R(1,2);
+  return {skill:'Compare: missing parts',q:`Which fraction is missing the <b>BIGGER</b> parts: ${bd-miss}/${bd} or ${sd-miss}/${sd}?`,
+   c:uniqC([`${sd-miss}/${sd}`,`${bd-miss}/${bd}`,'They are the same']),a:0,
+   why:`${sd-miss}/${sd} is missing ${cfP(sd)} and ${bd-miss}/${bd} is missing ${cfP(bd)}. The smaller bottom number makes bigger pieces, so ${sd-miss}/${sd} is missing the bigger parts — and that makes it the SMALLER fraction.`};}},
+ {lv:2,fr:1,sk:'Compare: missing parts',f:()=>{const pair=pickArr([[4,8],[5,10],[3,6],[4,12],[6,12],[5,8],[3,9],[6,10]]);const [sd,bd]=pair;const ex=R(1,2);
+  return {skill:'Compare: missing parts',q:`Both are one whole plus ${ex} extra piece${ex>1?'s':''}. Which is GREATER: <b>${bd+ex}/${bd}</b> or <b>${sd+ex}/${sd}</b>?`,
+   c:uniqC([`${sd+ex}/${sd}`,`${bd+ex}/${bd}`,'They are equal']),a:0,
+   why:`${bd+ex}/${bd} is 1 whole and ${ex}/${bd}. ${sd+ex}/${sd} is 1 whole and ${ex}/${sd}. Same number of extra pieces, but ${cfP(sd)} are BIGGER than ${cfP(bd)}, so ${sd+ex}/${sd} reaches further.`};}},
+ /* ---------- same top or bottom ---------- */
+ {lv:2,fr:1,sk:'Compare: same top or bottom',f:()=>{const d=pickArr([5,6,7,8,9,10,12]);let n1=R(1,d-1),n2=R(1,d-1);while(n2===n1)n2=R(1,d-1);const big=Math.max(n1,n2),sm=Math.min(n1,n2);
+  return {skill:'Compare: same top or bottom',q:`The bottoms MATCH. Which is GREATER: <b>${n1}/${d}</b> or <b>${n2}/${d}</b>?`,
+   c:uniqC([`${big}/${d}`,`${sm}/${d}`,'They are equal']),a:0,
+   why:`Same bottom means the pieces are the same size, so just count them: ${big} pieces beats ${sm} pieces. ${big}/${d} is greater.`};}},
+ {lv:2,fr:1,sk:'Compare: same top or bottom',f:()=>{const n=R(2,5);let d1=pickArr([3,4,5,6,8,9,10,12].filter(x=>x>n)),d2=pickArr([3,4,5,6,8,9,10,12].filter(x=>x>n&&x!==d1));
+  const sm=Math.min(d1,d2),bg=Math.max(d1,d2);
+  return {skill:'Compare: same top or bottom',q:`The tops MATCH. Which is GREATER: <b>${n}/${d1}</b> or <b>${n}/${d2}</b>?`,html:SV(fBar(10,n,d1,'#ffb3dc',`${n}/${d1}`)+fBar(68,n,d2,'#d2f7e6',`${n}/${d2}`),390,118),
+   c:uniqC([`${n}/${sm}`,`${n}/${bg}`,'They are equal']),a:0,
+   why:`Same top means the same NUMBER of pieces, so the bigger pieces win. The SMALLER bottom makes bigger pieces: ${cfP(sm)} are bigger than ${cfP(bg)}, so ${n}/${sm} is greater. Careful — this is the opposite of matching bottoms!`};}},
+ {lv:2,fr:1,sk:'Compare: same top or bottom',f:()=>{const [a,b]=pickArr([[1,2],[1,3],[2,3],[1,4],[3,4],[2,5],[3,5],[5,6]]),k=R(2,4);
+  return {skill:'Compare: same top or bottom',q:`Make a common TOP. Which fraction equals ${a}/${b} and has <b>${a*k}</b> on top?`,
+   c:uniqC([`${a*k}/${b*k}`,`${a*k}/${b}`,`${a*k}/${b+k}`,`${a*k}/${b*k+1}`]),a:0,
+   why:`To get from ${a} to ${a*k} on top you multiply by ${k}. Do the SAME on the bottom: ${b} × ${k} = ${b*k}. So ${a}/${b} = ${a*k}/${b*k}.`};}},
+ {lv:2,fr:1,sk:'Compare: same top or bottom',f:()=>{const sets=[[[2,3],[4,5]],[[1,2],[3,5]],[[2,5],[3,4]],[[3,4],[5,6]],[[1,3],[2,5]],[[3,5],[2,3]],[[2,3],[3,4]]];
+  const [x,y]=pickArr(sets);const vx=x[0]/x[1],vy=y[0]/y[1];const big=vx>vy?x:y,sm=vx>vy?y:x;
+  const L=x[1]*y[1];
+  return {skill:'Compare: same top or bottom',q:`Which is GREATER: <b>${x[0]}/${x[1]}</b> or <b>${y[0]}/${y[1]}</b>?`,
+   c:uniqC([`${big[0]}/${big[1]}`,`${sm[0]}/${sm[1]}`,'They are equal']),a:0,
+   why:`Make the bottoms match at ${L}: ${x[0]}/${x[1]} = ${x[0]*y[1]}/${L} and ${y[0]}/${y[1]} = ${y[0]*x[1]}/${L}. Now the pieces are the same size, so the bigger top wins: ${big[0]}/${big[1]} is greater.`};}},
+ /* ---------- number line (her weak spot — extra reps) ---------- */
+ {lv:2,fr:1,sk:'Fractions on a number line',f:()=>{const d=pickArr([3,4,5,6,8,9,10,12]);const kind=pickArr(['under','under','equal','over','over']);
+  const n=kind==='under'?R(1,d-1):kind==='equal'?d:d+R(1,d-1);
+  const ans=kind==='under'?'Before 1':kind==='equal'?'Exactly 1':'Past 1';
+  return {skill:'Fractions on a number line',q:`On a number line, is <b>${n}/${d}</b> before 1, exactly 1, or past 1?`,
+   c:uniqC([ans,'Before 1','Exactly 1','Past 1']),a:0,
+   why:`Compare the top with the bottom: ${n} is ${kind==='under'?'smaller than':kind==='equal'?'the same as':'bigger than'} ${d}, so ${n}/${d} is ${ans.toLowerCase()}.${kind==='over'?` It is ${cfMix(n,d)}.`:''} Always do this test FIRST.`};}},
+ {lv:2,fr:1,sk:'Fractions on a number line',f:()=>{
+  const sets=[[[3,4],[5,4],[7,4]],[[2,3],[4,3],[5,3]],[[3,8],[9,8],[13,8]],[[1,2],[3,2],[7,4]],[[5,6],[7,6],[11,6]],[[2,5],[6,5],[9,5]],[[7,9],[9,8],[11,6]],[[3,10],[12,10],[17,10]]];
+  const set=pickArr(sets).slice().sort((p,q)=>p[0]/p[1]-q[0]/q[1]);const L=['A','B','C'];
+  const dots=set.map((p,i)=>[p[0]/p[1],L[i],'#ff2d87']);const k=R(0,2);const [n,d]=set[k];
+  return {skill:'Fractions on a number line',q:`Which point is <b>${n}/${d}</b>?`,html:qnl(2,dots),
+   c:uniqC([L[k],...L.filter(x=>x!==L[k])]),a:0,
+   why:`${n}/${d} is ${n<d?`less than 1 (the top is smaller), so it sits between 0 and 1`:n===d?'exactly 1':`${cfMix(n,d)}, so it sits just past the ${Math.floor(n/d)}`}. That is point ${L[k]}.`};}},
+ {lv:2,fr:1,sk:'Fractions on a number line',f:()=>{
+  const sets=[[[9,8],[11,6],[7,9]],[[13,12],[15,10],[5,9]],[[14,12],[7,5],[3,4]],[[5,3],[8,10],[13,12]],[[3,2],[8,10],[16,9]],[[7,6],[4,5],[9,5]],[[10,9],[2,3],[11,8]]];
+  const set=pickArr(sets);const sorted=set.slice().sort((p,q)=>p[0]/p[1]-q[0]/q[1]);const [n,d]=sorted[0];const A=`${n}/${d}`;
+  return {skill:'Fractions on a number line',q:`Which one comes <b>FIRST</b> (furthest left) on the number line: ${set.map(p=>p[0]+'/'+p[1]).join(', ')}?`,
+   c:uniqC([A,...set.map(p=>p[0]+'/'+p[1]).filter(z=>z!==A)]),a:0,
+   why:`Do not use the order they are listed in! Test each one: ${set.map(p=>`${p[0]}/${p[1]} is ${p[0]<p[1]?'before 1':p[0]===p[1]?'exactly 1':'past 1'}`).join(', ')}. The smallest is ${n}/${d}, so it goes furthest left.`};}},
+ {lv:2,fr:1,sk:'Fractions on a number line',f:()=>{const d=pickArr([3,4,5,6,8,9,10,12]),w=R(1,2),r=R(1,d-1),n=w*d+r;
+  return {skill:'Fractions on a number line',q:`<b>${n}/${d}</b> is the same as…`,
+   c:uniqC([`${w} and ${r}/${d}`,`${r} and ${w}/${d}`,`${w} and ${r}/${n}`,`${w+1} and ${r}/${d}`]),a:0,
+   why:`${d}/${d} makes one whole. ${n} ÷ ${d} = ${w} whole${w>1?'s':''} with ${r} left over, so ${n}/${d} = ${w} and ${r}/${d}. On the line it sits just past the ${w}.`};}},
+ {lv:2,fr:1,sk:'Fractions on a number line',f:()=>{const pair=pickArr([[4,12],[5,10],[3,8],[5,12],[4,9],[3,10],[6,12],[4,10]]);const [sd,bd]=pair;const ex=R(1,2);
+  return {skill:'Fractions on a number line',q:`Which sits FURTHER RIGHT on the number line: <b>${bd+ex}/${bd}</b> or <b>${sd+ex}/${sd}</b>?`,html:qnl(2,[[(bd+ex)/bd,`${bd+ex}/${bd}`,'#ff2d87'],[(sd+ex)/sd,`${sd+ex}/${sd}`,'#2fbf6b']]),
+   c:uniqC([`${sd+ex}/${sd}`,`${bd+ex}/${bd}`,'They are the same']),a:0,
+   why:`Both are 1 whole plus ${ex} extra piece${ex>1?'s':''}: ${ex}/${bd} and ${ex}/${sd}. ${cfU(sd)} are bigger than ${cfP(bd)}, so ${sd+ex}/${sd} goes further right.`};}},
+ {lv:2,fr:1,sk:'Fractions on a number line',f:()=>{const d=pickArr([2,3,4,5,6,8]);const n=d;
+  const dots=[[0.5,'A','#b04dff'],[1,'B','#ff2d87'],[1.5,'C','#2fbf6b']];
+  return {skill:'Fractions on a number line',q:`Which point is at <b>exactly 1</b>?`,html:qnl(2,dots),
+   c:uniqC(['B','A','C']),a:0,
+   why:`Point B sits right on the 1. Any fraction with a matching top and bottom lands there, like ${n}/${d}. Point A is less than 1 and point C is past 1.`};}},
+ {lv:2,fr:1,sk:'Fractions on a number line',f:()=>{
+  const spots=[[1.5,'halfway between 1 and 2',['3/2','1/2','2/3','1/3'],'3/2 is 1 and a half, so it lands halfway between 1 and 2.'],
+   [0.5,'halfway between 0 and 1',['2/4','4/2','4/3','3/4'],'2/4 is the same as one half, so it lands halfway between 0 and 1.'],
+   [2,'right on the 2',['6/3','3/6','6/4','4/6'],'6/3 means 6 thirds, and 3 thirds make a whole, so 6/3 = 2 exactly.'],
+   [0.25,'a quarter of the way from 0 to 1',['2/8','8/2','4/8','8/4'],'2/8 is the same as one quarter, so it lands a quarter of the way to 1.'],
+   [1.5,'halfway between 1 and 2',['6/4','4/6','2/6','6/2'],'6/4 is 1 and 2/4, which is one and a half.']];
+  const [v,desc,opts,why]=pickArr(spots);
+  return {skill:'Fractions on a number line',q:`<b>Fraction Fill!</b> Which fraction lands on the star (${desc})?`,html:qnl(2,[],v),
+   c:uniqC(opts),a:0,
+   why:`${why} Tip: if the star is past the 1, you need a top BIGGER than the bottom.`};}},
+ {lv:2,fr:1,sk:'Fractions on a number line',f:()=>{const d=pickArr([3,4,5,6,8,9,10,12]);const n=d+R(1,d-1);
+  const bank=[...new Set([n,d,R(2,9),R(2,9)])].sort((a,b)=>a-b);
+  return {skill:'Fractions on a number line',q:`Using digits from the bank <b>${bank.join(', ')}</b>, which fraction lands <b>between 1 and 2</b>?`,
+   c:uniqC([`${n}/${d}`,`${d}/${n}`,`${Math.min(...bank)}/${Math.max(...bank)}`,`${d}/${d}`]),a:0,
+   why:`To land past 1 the TOP must be bigger than the bottom. ${n}/${d} = ${cfMix(n,d)}, which is between 1 and 2. ${d}/${n} has the smaller number on top, so it would land before 1.`};}}
+);
+CMPQ.forEach(g=>{g.fi=MATHX.length;MATHX.push(g);FOCUS_MATH.push(g);});
+FOCUS_ON.Math=FOCUS_ON.Math.concat(['Compare: unambiguous','Compare: benchmark','Compare: missing parts','Compare: same top or bottom','Fractions on a number line']);
+
 function focusWeak(area){return (FOCUS_ON[area]||[]).filter(k=>{const s=(S.stats||{})[area+':'+k];if(!s)return true;const last=(S.focusRun||{})[area+':'+k]||[];const recent=last.length>=6&&last.slice(-6).reduce((a,b)=>a+b,0)>=6;return !recent&&(s.n<10||s.r/s.n<0.85);});}
 {const _aq2=areaQs;areaQs=function(area,n){const out=_aq2(area,n);const weak=focusWeak(area);if(!weak.length||!out.length)return out;
   const k=Math.max(1,Math.round(n/3));let done=0;const L=LV_AREAS[area]?lvOf(area):3;
@@ -2445,7 +2685,12 @@ const MAPT=[
    {n:'What a fraction means',sk:[['Math','Fractions']],ls:'fractions',rule:'Bottom = equal pieces in the whole. Top = pieces you count.',ex:'3/4 means 3 of 4 equal pieces'},
    {n:'Fraction twins (equivalent)',sk:[['Math','Equivalent fractions']],ls:'fracTwins',rule:'Multiply or divide the top AND the bottom by the same number. The amount stays the same.',ex:'1/2 = 2/4 = 4/8'},
    {n:'Adding and subtracting',sk:[['Math','Adding fractions']],rule:'Same bottom number? Add or subtract the tops. The bottom stays the same.',ex:'3/8 + 1/8 = 4/8'},
-   {n:'Mixed numbers',sk:[['Math','Mixed numbers']],rule:'More than one whole? Pull out the wholes and keep the leftover pieces.',ex:'9/8 = 1 whole and 1/8'}],
+   {n:'Mixed numbers',sk:[['Math','Mixed numbers']],rule:'More than one whole? Pull out the wholes and keep the leftover pieces.',ex:'9/8 = 1 whole and 1/8'},
+   {n:'Compare: unambiguous',sk:[['Math','Compare: unambiguous']],ls:'cmpUnamb',rule:'One fraction has MORE shaded parts AND BIGGER parts? Then it wins, with no other work.',ex:'4/6 beats 1/9 both ways'},
+   {n:'Compare: benchmark',sk:[['Math','Compare: benchmark']],ls:'cmpBench',rule:'Cut the bottom number in half to get the half mark, then see if the top is above or below it.',ex:'7/10 is over 1/2, 3/8 is under it'},
+   {n:'Compare: missing parts',sk:[['Math','Compare: missing parts']],ls:'cmpMiss',rule:'Almost a whole? Compare what is MISSING. Missing less means bigger.',ex:'10/12 misses 2/12, 4/6 misses 2/6'},
+   {n:'Compare: match the tops or bottoms',sk:[['Math','Compare: same top or bottom']],ls:'cmpSame',rule:'Bottoms match? Bigger top wins. Tops match? Smaller bottom wins.',ex:'2/3 = 4/6, so 2/3 < 4/5'},
+   {n:'Fractions on a number line',sk:[['Math','Fractions on a number line']],ls:'fracLine',rule:'First ask: before 1, exactly 1, or past 1? Never place them in the order they are listed.',ex:'7/9 before 1, 9/8 just past 1'}],
   tb:{t:'Same two fractions, five jobs',h:['Job','What you do','Example'],rows:[
    ['Add','Same bottom? Add the tops.','3/8 + 1/8 = 4/8'],
    ['Subtract','Same bottom? Subtract the tops.','3/8 − 1/8 = 2/8'],
