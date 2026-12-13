@@ -1517,6 +1517,7 @@ CMPQ.push(
    why:`${c}/${d} wins BOTH ways: more shaded parts (${c} beats ${a}) and bigger parts (${cfP(d)} are bigger than ${cfP(b)}). When both ways agree you are done — that is the unambiguous strategy.`};}},
  {lv:2,fr:1,sk:'Compare: unambiguous',f:()=>{const d=pickArr([3,4,5,6]),b=pickArr([8,9,10,12]),n1=R(1,d-1);let n2=R(1,b-1),gd=0;while(Math.abs(n1/d-n2/b)<1e-9&&gd++<30)n2=R(1,b-1);if(Math.abs(n1/d-n2/b)<1e-9)n2=n2===1?2:n2-1;
   return {skill:'Compare: unambiguous',q:`Which fraction has <b>BIGGER parts</b>: ${n1}/${d} or ${n2}/${b}?`,
+   html:SV(fBar(10,1,d,'#ffb3dc',`1/${d}`)+fBar(68,1,b,'#d2f7e6',`1/${b}`),390,118)+'<div class="note" style="margin:-2px 0 4px">One piece of each. Which piece is fatter?</div>',
    c:uniqC([`${n1}/${d}`,`${n2}/${b}`,'They are the same size']),a:0,
    why:`Bigger parts come from the SMALLER bottom number. ${d} is smaller than ${b}, so ${cfP(d)} are bigger than ${cfP(b)}. Cutting a whole into fewer pieces makes each piece bigger.`};}},
  {lv:2,fr:1,sk:'Compare: unambiguous',f:()=>{const b=pickArr([8,9,10,12]),d=pickArr([4,5,6]);const a=R(1,2),c=R(a+1,d-1);
@@ -3845,12 +3846,12 @@ function sheetReport(){const tabs=[];const sm=[['Item','Value']];
 /* ===== Comparing Fractions Check: 30 questions, 6 per strategy ===== */
 let CMPRUN=null;
 const CMP_NICE={'Compare: unambiguous':'Unambiguous','Compare: benchmark':'Benchmark','Compare: missing parts':'Missing parts','Compare: same top or bottom':'Match tops/bottoms','Fractions on a number line':'Number line'};
-function cmpPick(skill,n){const gens=MATHX.filter(g=>g.sk===skill);const out=[],seen={};
-  for(let t=0;t<n*40&&out.length<n;t++){const g=gens[t%gens.length];let q;
-    try{q=g.f();}catch(e){continue;}
+function cmpPick(skill,n){const gens=MATHX.map((g,i)=>({g,i})).filter(z=>z.g.sk===skill);const out=[],seen={};
+  for(let t=0;t<n*40&&out.length<n;t++){const z=gens[t%gens.length];let q;
+    try{q=z.g.f();}catch(e){continue;}
     if(!q||!q.c||q.a!==0)continue;
     const k=q.q+'|'+q.c.join('|');if(seen[k])continue;seen[k]=1;
-    out.push({area:'Math',...shuffleQ(q)});}
+    out.push({area:'Math',gx:z.i,...shuffleQ(q)});}
   return out;}
 function cmpCheckStart(){
   const byStrat=CMP_IDS.map(id=>cmpPick(CMP_SK[id],6));
