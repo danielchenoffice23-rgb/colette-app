@@ -2965,11 +2965,13 @@ function cmpPractice(id){const keys=id?[CMP_SK[id]]:CMP_IDS.map(i=>CMP_SK[i]);
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px">${CMP_IDS.map(id=>{const L=LESSONS[id],d=lsDone(id);
      return `<button class="btn ${d?'ghost':''}" data-cls="${id}" style="margin:0;font-size:14px;padding:8px 6px;line-height:1.15">${L.e} ${L.n.replace('Compare: ','')}<br><small style="opacity:.85">${CMP_TIP[id]}</small><br><small>${d?'✔ Watched':'⭐ Watch me!'}</small></button>`;}).join('')}</div>
    <button class="btn" id="cmpPracAll" style="margin-top:10px;background:#2fbccf">🎯 Practice comparing ▶</button>
-   <div class="note" style="margin-top:4px">Tap any lesson above, or practice all five mixed together.</div>`;
+   <button class="btn" id="cmpChkGo" style="margin-top:8px;background:#b04dff">📊 Take the 30-question Check ▶</button>
+   <div class="note" style="margin-top:4px">${(S.cmpChk||[]).length?`Last check: <b>${S.cmpChk[S.cmpChk.length-1].sc} of ${S.cmpChk[S.cmpChk.length-1].n}</b> on ${S.cmpChk[S.cmpChk.length-1].d}`:'Practice first, then take the Check to show you have all five.'}</div>`;
   const fl=document.getElementById('flCard');
   if(fl&&fl.parentNode===h)h.insertBefore(c,fl); else {const shop=document.getElementById('shopBtn');if(shop&&shop.parentNode===h)shop.insertAdjacentElement('afterend',c);else h.appendChild(c);}
   c.querySelectorAll('[data-cls]').forEach(b=>b.onclick=()=>lessonOpen(b.dataset.cls,()=>{renderHome();cmpPractice(b.dataset.cls);}));
-  const pa=document.getElementById('cmpPracAll');if(pa)pa.onclick=()=>cmpPractice(null);};}
+  const pa=document.getElementById('cmpPracAll');if(pa)pa.onclick=()=>cmpPractice(null);
+  const cg=document.getElementById('cmpChkGo');if(cg)cg.onclick=()=>{if(typeof cmpCheckStart==='function')cmpCheckStart();};};}
 
 function tgSvg(inner,h){return `<svg viewBox="0 0 360 ${h}" width="100%" style="max-width:520px;display:block;margin:6px auto">${inner}</svg>`;}
 function tgT(x,y,t,sz,col,anchor){return `<text x="${x}" y="${y}" text-anchor="${anchor||'middle'}" font-size="${sz||16}" font-weight="900" fill="${col||TG_INK}">${t}</text>`;}
@@ -3839,6 +3841,61 @@ function sheetReport(){const tabs=[];const sm=[['Item','Value']];
   const qa=[['Date','Her question to Coach']];(S.asks||[]).slice(-100).reverse().forEach(a=>qa.push([a.d,a.q]));
   tabs.push({name:'Colette Questions',rows:qa});
   return {tabs};}
+
+/* ===== Comparing Fractions Check: 30 questions, 6 per strategy ===== */
+let CMPRUN=null;
+const CMP_NICE={'Compare: unambiguous':'Unambiguous','Compare: benchmark':'Benchmark','Compare: missing parts':'Missing parts','Compare: same top or bottom':'Match tops/bottoms','Fractions on a number line':'Number line'};
+function cmpPick(skill,n){const gens=MATHX.filter(g=>g.sk===skill);const out=[],seen={};
+  for(let t=0;t<n*40&&out.length<n;t++){const g=gens[t%gens.length];let q;
+    try{q=g.f();}catch(e){continue;}
+    if(!q||!q.c||q.a!==0)continue;
+    const k=q.q+'|'+q.c.join('|');if(seen[k])continue;seen[k]=1;
+    out.push({area:'Math',...shuffleQ(q)});}
+  return out;}
+function cmpCheckStart(){
+  const byStrat=CMP_IDS.map(id=>cmpPick(CMP_SK[id],6));
+  if(byStrat.some(a=>a.length<6)){ask('Could not build the check right now. Try the practice button instead.',{yes:'OK',color:'#2fbccf'});return;}
+  const qs=[];for(let r=0;r<6;r++)byStrat.forEach(a=>qs.push(a[r]));   /* one of each strategy, then round again */
+  CMPRUN={n:qs.length,t:Date.now()};
+  qs.forEach(q=>{q._chk=true;q._ok=undefined;});
+  cmpStart(qs);}
+/* remember which ones she got right the first time */
+{const _rz=resolve;resolve=function(q,first){if(q&&q._chk)q._ok=!!first;return _rz.apply(this,arguments);};}
+/* results screen + save */
+{const _fnC=finish;finish=function(){const run=CMPRUN;CMPRUN=null;const r=_fnC.apply(this,arguments);if(!run)return r;
+  const by={};Q.forEach(q=>{const k=q.skill;const o=by[k]=by[k]||{r:0,n:0};o.n++;if(q._ok)o.r++;});
+  const tot=Q.length,got=Q.filter(q=>q._ok).length;
+  const rec={d:today(),sc:got,n:tot,by:Object.fromEntries(Object.entries(by).map(([k,v])=>[k,v.r+'/'+v.n]))};
+  S.cmpChk=S.cmpChk||[];S.cmpChk.push(rec);if(S.cmpChk.length>20)S.cmpChk=S.cmpChk.slice(-20);
+  const best=Math.max(...S.cmpChk.map(x=>x.sc));
+  if(got>=27&&!S.cmpChkStar){S.cmpChkStar=today();addCoins(25);}
+  save();if(typeof cloudDirty==='function')cloudDirty();
+  const rows=CMP_IDS.map(id=>{const k=CMP_SK[id],o=by[k]||{r:0,n:0};const pct=o.n?o.r/o.n:0;
+    const mark=pct>=0.84?'✅':pct>=0.67?'🟡':'🔴';
+    return `<tr><td style="text-align:left;padding:3px 6px">${LESSONS[id].e} ${CMP_NICE[k]}</td><td style="padding:3px 6px;font-weight:900">${o.r} of ${o.n}</td><td style="padding:3px 6px">${mark}</td></tr>`;}).join('');
+  const weak=CMP_IDS.filter(id=>{const o=by[CMP_SK[id]]||{r:0,n:1};return o.r/o.n<0.84;});
+  const old=$('cmpRes');if(old)old.remove();
+  const d=document.createElement('div');d.id='cmpRes';d.className='card';
+  d.style.cssText='text-align:center;border:3px solid '+(got>=27?'#2fb36b':got>=24?'#e0a800':'#e0556b');
+  d.innerHTML=`<div style="font-weight:900;font-size:19px;color:#13798c">📊 Comparing Fractions Check</div>
+   <div style="font-size:30px;font-weight:900;margin:4px 0;color:${got>=27?'#2fb36b':got>=24?'#e0a800':'#e0556b'}">${got} of ${tot}</div>
+   <div class="note">${got>=27?'Mastered! She has all five strategies. 🎉 +25 🪙':got>=24?'Nearly there — a couple of strategies need another look.':'Worth watching the lessons for the red ones again.'}</div>
+   <table style="margin:8px auto;border-collapse:collapse;font-size:15px">${rows}</table>
+   ${weak.length?`<div class="note" style="margin-top:6px">Tap to review: ${weak.map(id=>`<button class="btn ghost" data-cre="${id}" style="display:inline-block;width:auto;margin:3px;padding:5px 10px;font-size:13px">${LESSONS[id].e} ${CMP_NICE[CMP_SK[id]]}</button>`).join('')}</div>`:''}
+   <div class="note" style="margin-top:6px">Best so far: ${best} of ${tot} · Dad can see this in the Google Sheet.</div>`;
+  const dm=$('dMsg');if(dm&&dm.parentNode)dm.parentNode.insertBefore(d,dm.nextSibling);else $('done').appendChild(d);
+  d.querySelectorAll('[data-cre]').forEach(b=>b.onclick=()=>lessonOpen(b.dataset.cre,()=>{renderHome();}));
+  return r;};}
+/* put the check in the sheet report so Dad can see it */
+{const _sr=sheetReport;sheetReport=function(){const o=_sr.apply(this,arguments);
+  const h=(S.cmpChk||[]);
+  if(h.length){const rows=[['Date','Score','Out of','Unambiguous','Benchmark','Missing parts','Match tops/bottoms','Number line']];
+    h.slice().reverse().forEach(x=>rows.push([x.d,x.sc,x.n,...CMP_IDS.map(id=>(x.by||{})[CMP_SK[id]]||'')]));
+    o.tabs.push({name:'Colette Comparing Check',rows});
+    const last=h[h.length-1],sum=o.tabs.find(t=>t.name==='Colette Summary');
+    if(sum)sum.rows.push(['Comparing Fractions check '+last.d,last.sc+' of '+last.n+' ('+CMP_IDS.map(id=>CMP_NICE[CMP_SK[id]]+' '+((last.by||{})[CMP_SK[id]]||'')).join(', ')+')']);}
+  return o;};}
+
 function sheetGate(msg){let c=$('codeCard');if(!c){$('home').querySelector('.cloudst').insertAdjacentHTML('afterend','<div class="card" id="codeCard" style="border:3px solid #1f5f99"></div>');c=$('codeCard');}
   c.innerHTML=`<b>🔑 Family code</b><div class="note" style="margin:4px 0 8px">Type the family code to load your progress and keep it saved. Ask Dad if you don't know it.</div>
    <input id="codeIn" autocomplete="off" autocapitalize="off" style="font-size:17px;padding:8px;border:2px solid #b9c6da;border-radius:8px;width:60%;max-width:240px"> <button class="mini" id="codeGo" style="font-size:16px;padding:8px 16px">Go</button>
