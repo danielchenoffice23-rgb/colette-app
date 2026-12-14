@@ -2669,7 +2669,7 @@ function cxMount(q){const ch=document.querySelector('#qcard .ch');if(!ch)return;
 
 /* ===== Upright fractions (Nov 30): show 3/4 as a stacked fraction in questions, choices, explanations and lessons ===== */
 {const st=document.createElement('style');st.textContent='.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.02;font-size:.88em;margin:0 .14em;font-variant-numeric:lining-nums}.frac>span{padding:0 .2em;display:block}.frac>span:first-child{border-bottom:.1em solid currentColor;padding-bottom:.04em}.frac>span:last-child{padding-top:.04em}.ch .frac{font-size:1.3em;margin:.1em .14em}.q .frac{font-size:.95em}';document.head.appendChild(st);
- const RX=/(^|[^\d\/.,])(\d{1,3}|[?▢□☐_])\/(\d{1,3}|[?▢□☐_])(?![\d\/])/;const ROOTS='#qcard, #flOv .card, #mapOv .mfx, #pathOv .mfx, #rbOv .mfx';const SKIP='.frac,svg,textarea,input,script,style,.sent,.opts,.passage,.figDisp,.figPad';
+ const RX=/(^|[^\d\/.,])(\d{1,3}|[?▢□☐_])\/(\d{1,3}|[?▢□☐_])(?![\d\/])/;const ROOTS='#qcard, #flOv .card, #mapOv .mfx, #pathOv .mfx, #rbOv .mfx, #cxOv .card';const SKIP='.frac,svg,textarea,input,script,style,.sent,.opts,.passage,.figDisp,.figPad';
  const fix=node=>{let m;while(node&&(m=RX.exec(node.nodeValue))){const at=m.index+m[1].length,rest=node.splitText(at),after=rest.splitText(m[2].length+1+m[3].length);
      const f=document.createElement('span');f.className='frac';f.setAttribute('aria-label',m[2]+' over '+m[3]);f.innerHTML=`<span>${m[2]}</span><span>${m[3]}</span>`;rest.parentNode.replaceChild(f,rest);node=after;}};
  const sweep=root=>{if(!root||!root.querySelectorAll)return;const rs=root.matches&&root.matches(ROOTS)?[root]:[...root.querySelectorAll(ROOTS)];if(root.closest&&root.closest(ROOTS)&&!rs.includes(root))rs.push(root);
@@ -2965,12 +2965,14 @@ function cmpPractice(id){const keys=id?[CMP_SK[id]]:CMP_IDS.map(i=>CMP_SK[i]);
    <div class="note">The 4 strategies from your notes page, plus putting fractions on the number line.${left?` <b style="color:#e0556b">${left} new lesson${left>1?'s':''}!</b>`:' <b>All watched ⭐</b>'}</div>
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px">${CMP_IDS.map(id=>{const L=LESSONS[id],d=lsDone(id);
      return `<button class="btn ${d?'ghost':''}" data-cls="${id}" style="margin:0;font-size:14px;padding:8px 6px;line-height:1.15">${L.e} ${L.n.replace('Compare: ','')}<br><small style="opacity:.85">${CMP_TIP[id]}</small><br><small>${d?'✔ Watched':'⭐ Watch me!'}</small></button>`;}).join('')}</div>
+   <button class="btn" id="cmpExGo" style="margin-top:10px;background:linear-gradient(90deg,#ff9f1a,#ff4fb0)">📖 Worked examples: see all 5, step by step ▶</button>
    <button class="btn" id="cmpPracAll" style="margin-top:10px;background:#2fbccf">🎯 Practice comparing ▶</button>
    <button class="btn" id="cmpChkGo" style="margin-top:8px;background:#b04dff">📊 Take the 30-question Check ▶</button>
    <div class="note" style="margin-top:4px">${(S.cmpChk||[]).length?`Last check: <b>${S.cmpChk[S.cmpChk.length-1].sc} of ${S.cmpChk[S.cmpChk.length-1].n}</b> on ${S.cmpChk[S.cmpChk.length-1].d}`:'Practice first, then take the Check to show you have all five.'}</div>`;
   const fl=document.getElementById('flCard');
   if(fl&&fl.parentNode===h)h.insertBefore(c,fl); else {const shop=document.getElementById('shopBtn');if(shop&&shop.parentNode===h)shop.insertAdjacentElement('afterend',c);else h.appendChild(c);}
   c.querySelectorAll('[data-cls]').forEach(b=>b.onclick=()=>lessonOpen(b.dataset.cls,()=>{renderHome();cmpPractice(b.dataset.cls);}));
+  const ex=document.getElementById('cmpExGo');if(ex)ex.onclick=()=>{if(typeof cmpExOpen==='function')cmpExOpen(0);};
   const pa=document.getElementById('cmpPracAll');if(pa)pa.onclick=()=>cmpPractice(null);
   const cg=document.getElementById('cmpChkGo');if(cg)cg.onclick=()=>{if(typeof cmpCheckStart==='function')cmpCheckStart();};};}
 
@@ -3897,6 +3899,111 @@ function cmpCheckStart(){
     if(sum)sum.rows.push(['Comparing Fractions check '+last.d,last.sc+' of '+last.n+' ('+CMP_IDS.map(id=>CMP_NICE[CMP_SK[id]]+' '+((last.by||{})[CMP_SK[id]]||'')).join(', ')+')']);}
   return o;};}
 
+
+/* ===== Worked Examples: every strategy in order, example by example ===== */
+const CMPEX=[
+ {id:'cmpUnamb',e:'🔍',n:'Unambiguous',rule:'Run TWO tests. <b>More shaded parts?</b> (bigger top wins) and <b>Bigger parts?</b> (SMALLER bottom wins, because fewer pieces means fatter pieces). If both tests pick the same fraction, that one is bigger and you are done.',
+  ex:[{q:'1/9 or 4/6?',a:'4/6',w:'More shaded parts: 4 beats 1 → 4/6. Bigger parts: sixths beat ninths → 4/6. Both agree!',bars:[[1,9],[4,6]]},
+   {q:'2/10 or 3/6?',a:'3/6',w:'More shaded: 3 beats 2 → 3/6. Bigger parts: sixths beat tenths → 3/6. Agree.',bars:[[2,10],[3,6]]},
+   {q:'1/8 or 5/6?',a:'5/6',w:'More shaded: 5 beats 1 → 5/6. Bigger parts: sixths beat eighths → 5/6. Agree.',bars:[[1,8],[5,6]]},
+   {q:'3/12 or 4/5?',a:'4/5',w:'More shaded: 4 beats 3 → 4/5. Bigger parts: fifths beat twelfths → 4/5. Agree.',bars:[[3,12],[4,5]]},
+   {q:'Which has BIGGER parts: 3/4 or 8/9?',a:'3/4',w:'Careful! 8/9 is the bigger FRACTION, but fourths are fatter PIECES than ninths. Bigger fraction and bigger pieces are two different questions.',bars:[[1,4],[1,9]],note:'One piece of each. Which piece is fatter?'},
+   {q:'5/6 or 3/4? Can you use this strategy?',a:'No!',w:'More shaded says 5/6. Bigger parts says 3/4. They DISAGREE, so this strategy cannot decide it. Use the benchmark instead.',bars:[[5,6],[3,4]]},
+   {q:'5/8 or 2/3? Can you use this strategy?',a:'No!',w:'More shaded says 5/8. Bigger parts says 2/3. They disagree. Stop and pick another strategy.',bars:[[5,8],[2,3]]}]},
+ {id:'cmpBench',e:'🎯',n:'Benchmark',rule:'Cut the <b>bottom number in half</b> — that is the half mark. Then look at the top. Above the half mark means over one half; below it means under one half. If one fraction is over and the other is under, the one over wins.',
+  ex:[{q:'Is 7/10 over or under one half?',a:'Over',w:'Half of 10 is 5. The top is 7, and 7 beats 5. So 7/10 is over one half.',bars:[[7,10],[5,10]],note:'Your fraction, then the half mark.'},
+   {q:'Is 3/8 over or under one half?',a:'Under',w:'Half of 8 is 4. The top is 3, and 3 is under 4. So 3/8 is under one half.',bars:[[3,8],[4,8]]},
+   {q:'Is 5/12 over or under one half?',a:'Under',w:'Half of 12 is 6. The top is 5, under 6.',bars:[[5,12],[6,12]]},
+   {q:'Is 12/16 over or under one half?',a:'Over',w:'Half of 16 is 8. The top is 12, over 8.',bars:[[12,16],[8,16]]},
+   {q:'Is 2/7 over or under one half?',a:'Under',w:'Half of 7 is 3 and a half. The top is 2, under that. An odd bottom number is fine — the half mark just ends in a half.',bars:[[2,7]]},
+   {q:'7/10 or 3/8?',a:'7/10',w:'7/10 is OVER one half. 3/8 is UNDER it. Anything over a half beats anything under it. No common bottom number needed!',bars:[[7,10],[3,8]]},
+   {q:'2/7 or 9/16?',a:'9/16',w:'2/7 is under a half. 9/16 is over it, because half of 16 is 8 and 9 beats 8.',bars:[[2,7],[9,16]]},
+   {q:'5/8 or 3/4? Can you use this strategy?',a:'No!',w:'Both are OVER one half, so the benchmark cannot tell them apart. Match the tops or bottoms instead.',bars:[[5,8],[3,4]]}]},
+ {id:'cmpMiss',e:'🧩',n:'Missing and extra parts',rule:'When both fractions are nearly a whole, look at what is <b>MISSING</b> instead of what is there. Missing LESS means closer to the whole, which means bigger.',
+  ex:[{q:'How much is missing in 7/8?',a:'1/8',w:'A whole would be 8/8. You have 7, so 8 − 7 = 1 piece is missing.',bars:[[7,8]]},
+   {q:'How much is missing in 10/12?',a:'2/12',w:'A whole would be 12/12. You have 10, so 12 − 10 = 2 pieces are missing.',bars:[[10,12]]},
+   {q:'10/12 or 4/6?',a:'10/12',w:'10/12 misses 2/12. 4/6 misses 2/6. Both miss 2 pieces, but sixths are BIGGER pieces, so 4/6 is missing more. 10/12 is closer to the whole.',bars:[[10,12],[4,6]]},
+   {q:'9/10 or 5/6?',a:'9/10',w:'9/10 misses 1/10. 5/6 misses 1/6. A tenth is a smaller piece, so 9/10 misses less.',bars:[[9,10],[5,6]]},
+   {q:'7/8 or 3/4?',a:'7/8',w:'7/8 misses 1/8. 3/4 misses 1/4. An eighth is smaller, so 7/8 misses less.',bars:[[7,8],[3,4]]},
+   {q:'11/12 or 5/6?',a:'11/12',w:'11/12 misses 1/12. 5/6 misses 1/6. A twelfth is the smaller piece.',bars:[[11,12],[5,6]]},
+   {q:'Past a whole: 14/12 or 7/5?',a:'7/5',w:'14/12 is 1 whole and 2 EXTRA twelfths. 7/5 is 1 whole and 2 extra fifths. Same number of extras, but fifths are fatter, so 7/5 reaches further.',line:[2,[[14/12,'14/12'],[1.4,'7/5']]]},
+   {q:'Past a whole: 9/8 or 5/4?',a:'5/4',w:'9/8 is 1 and 1 extra eighth. 5/4 is 1 and 1 extra fourth. A fourth is the fatter piece.',line:[2,[[9/8,'9/8'],[1.25,'5/4']]]}]},
+ {id:'cmpSame',e:'👯',n:'Match the tops or bottoms',rule:'Make something match. <b>Bottoms match</b> → the bigger TOP wins, because the pieces are the same size and you just count them. <b>Tops match</b> → the SMALLER bottom wins, because you have the same number of pieces and you want the fatter ones. This one always works.',
+  ex:[{q:'3/7 or 5/7?',a:'5/7',w:'The bottoms match, so the pieces are the same size. Just count them: 5 beats 3.',bars:[[3,7],[5,7]]},
+   {q:'11/12 or 5/12?',a:'11/12',w:'Bottoms match, so the bigger top wins. 11 beats 5.',bars:[[11,12],[5,12]]},
+   {q:'3/4 or 3/8?',a:'3/4',w:'The TOPS match this time, so it flips! Same number of pieces, so you want the fatter ones. Fourths beat eighths.',bars:[[3,4],[3,8]]},
+   {q:'4/9 or 4/5?',a:'4/5',w:'Tops match, so the smaller bottom wins. Fifths are fatter than ninths.',bars:[[4,9],[4,5]]},
+   {q:'Make a common top: 2/3 = ?/6',a:'4/6',w:'2 × 2 = 4 on top, so 3 × 2 = 6 on the bottom. Whatever you do to the top, do to the bottom.',bars:[[2,3],[4,6]]},
+   {q:'2/3 or 4/5?',a:'4/5',w:'Make the tops match: 2/3 = 4/6. Now compare 4/6 with 4/5. Tops match, so the smaller bottom wins. 4/5 is bigger, so 2/3 is LESS than 4/5.',bars:[[4,6],[4,5]]},
+   {q:'Make a common bottom: 5/8 or 2/3?',a:'2/3',w:'8 × 3 = 24. So 5/8 = 15/24 and 2/3 = 16/24. Bottoms match, so the bigger top wins: 16 beats 15.',bars:[[5,8],[2,3]]},
+   {q:'5/6 or 3/4?',a:'5/6',w:'6 × 4 = 24. So 5/6 = 20/24 and 3/4 = 18/24. 20 beats 18. This is the pair the unambiguous strategy gave up on!',bars:[[5,6],[3,4]]}]},
+ {id:'fracLine',e:'📏',n:'On a number line',rule:'Ask ONE question first, every single time: is the top <b>smaller</b> than the bottom (before 1), the <b>same</b> (exactly 1), or <b>bigger</b> (past 1)? Never place fractions in the order the question lists them.',
+  ex:[{q:'Is 7/9 before 1, exactly 1, or past 1?',a:'Before 1',w:'The top (7) is smaller than the bottom (9), so it is not a whole yet.',line:[2,[[7/9,'7/9']]]},
+   {q:'Is 5/5 before 1, exactly 1, or past 1?',a:'Exactly 1',w:'The top and the bottom match, so you have every piece of the whole.',line:[2,[[1,'5/5']]]},
+   {q:'Is 9/8 before 1, exactly 1, or past 1?',a:'Past 1',w:'The top (9) is bigger than the bottom (8). 8/8 makes one whole with 1 eighth left over, so 9/8 is 1 and 1/8.',line:[2,[[9/8,'9/8']]]},
+   {q:'13/12 is the same as what mixed number?',a:'1 and 1/12',w:'12/12 makes one whole, and 1 twelfth is left over.',line:[2,[[13/12,'13/12']]]},
+   {q:'Of 9/8, 11/6 and 7/9 — which goes FIRST (furthest left)?',a:'7/9',w:'Do NOT use the listed order! Test each one: 9/8 is past 1, 11/6 is past 1, but 7/9 is BEFORE 1. So 7/9 goes first, even though it was listed last.',line:[2,[[7/9,'7/9'],[9/8,'9/8'],[11/6,'11/6']]]},
+   {q:'Of 3/2 and 8/10 — which goes first?',a:'8/10',w:'3/2 is past 1, because the top is bigger. 8/10 is before 1. So 8/10 goes on the left, even though 3/2 was listed first.',line:[2,[[0.8,'8/10'],[1.5,'3/2']]]},
+   {q:'Which sits further right: 14/12 or 7/5?',a:'7/5',w:'Both are 1 whole and 2 extra pieces, but fifths are fatter than twelfths.',line:[2,[[14/12,'14/12'],[1.4,'7/5']]]},
+   {q:'Fraction Fill: which one lands halfway between 1 and 2?',a:'3/2',w:'Past the 1 means the top must be BIGGER than the bottom. 3/2 is one and a half.',line:[2,[[1.5,'3/2']]]}]}];
+
+/* number line for worked examples: staggers labels so close dots do not overlap */
+const cxnl=(hi,dots)=>{const X=v=>24+(292/hi)*v;
+  let s=`<line x1="24" y1="62" x2="${X(hi)}" y2="62" stroke="#b04dff" stroke-width="4" stroke-linecap="round"/>`;
+  for(let k=0;k<=hi;k++)s+=`<line x1="${X(k)}" y1="48" x2="${X(k)}" y2="76" stroke="#4a1f45" stroke-width="4"/><text x="${X(k)}" y="98" font-size="17" font-weight="900" fill="#4a1f45" text-anchor="middle">${k}</text>`;
+  const used=[];
+  (dots||[]).forEach(([v,lab,col])=>{const x=X(v);let row=0;
+    while(used.some(u=>u.row===row&&Math.abs(u.x-x)<46))row++;
+    used.push({row,x});
+    s+=`<circle cx="${x}" cy="62" r="7" fill="${col||'#ff2d87'}"/><text x="${x}" y="${34-row*22}" font-size="17" font-weight="900" fill="${col||'#ff2d87'}" text-anchor="middle">${lab}</text>`;});
+  const rows=used.length?Math.max(...used.map(u=>u.row)):0;
+  return SV(rows?`<g transform="translate(0,${rows*22})">${s}</g>`:s,340,110+rows*22);};
+function cmpExBars(bars,note){
+  return SV(bars.map((b,i)=>fBar(10+i*58,b[0],b[1],i?'#d2f7e6':'#ffb3dc',b[0]+'/'+b[1])).join(''),390,bars.length*58+12)
+   +(note?`<div class="note" style="margin:-2px 0 2px">${note}</div>`:'');}
+
+function cmpExClose(){const o=document.getElementById('cxOv');if(o)o.remove();}
+function cmpExOpen(si){
+  if(typeof stopTalk==='function')stopTalk();
+  cmpExClose();
+  const S0=CMPEX[si],o=document.createElement('div');o.id='cxOv';
+  o.style.cssText='position:fixed;inset:0;z-index:9991;font-family:inherit;background:linear-gradient(#fff0f8,#efe6ff);overflow:auto;padding:14px';
+  o.innerHTML=`<div style="max-width:620px;margin:0 auto">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+     <b style="color:#b04dff;font-size:19px">${S0.e} ${S0.n}</b>
+     <button class="btn ghost" id="cxX" style="width:auto;padding:4px 12px;margin:0">✕</button></div>
+   <div class="note" style="margin:4px 0 8px">Strategy ${si+1} of ${CMPEX.length} · tap each one to see how it works</div>
+   <div class="card" style="text-align:left;background:#fffbe8;border:3px solid #ffd84d"><b>The rule:</b> ${S0.rule}</div>
+   ${S0.ex.map((x,i)=>`<div class="card" style="text-align:left">
+     <div style="font-weight:900;color:#4a1f45;font-size:18px">${i+1}. ${x.q}</div>
+     ${x.bars?cmpExBars(x.bars,x.note):''}${x.line?cxnl(x.line[0],x.line[1].map((p,k)=>[p[0],p[1],['#ff2d87','#2fbccf','#ff9f1a'][k%3]])):''}
+     <button class="btn ghost" data-cx="${i}" style="margin:6px 0 0;width:auto">Show me ▸</button>
+     <div id="cxA${i}" class="hide" style="margin-top:8px"><b style="color:#2a8f55;font-size:19px">${x.a}</b><div style="margin-top:3px">${x.w}</div></div></div>`).join('')}
+   <div style="display:flex;gap:8px;margin:12px 0 30px;flex-wrap:wrap;justify-content:center">
+     ${si>0?`<button class="btn ghost" id="cxPrev" style="margin:0;width:auto">◂ ${CMPEX[si-1].e} ${CMPEX[si-1].n}</button>`:''}
+     ${si<CMPEX.length-1?`<button class="btn" id="cxNext" style="margin:0;width:auto">Next: ${CMPEX[si+1].e} ${CMPEX[si+1].n} ▸</button>`
+      :`<button class="btn" id="cxDone" style="margin:0;width:auto">🎯 Now try the practice ▸</button>`}</div></div>`;
+  document.body.appendChild(o);
+  o.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{const d=document.getElementById('cxA'+b.dataset.cx);if(d){d.classList.remove('hide');b.remove();}});
+  document.getElementById('cxX').onclick=()=>{cmpExClose();if(typeof renderHome==='function')renderHome();};
+  const pv=document.getElementById('cxPrev');if(pv)pv.onclick=()=>cmpExOpen(si-1);
+  const nx=document.getElementById('cxNext');if(nx)nx.onclick=()=>cmpExOpen(si+1);
+  const dn=document.getElementById('cxDone');if(dn)dn.onclick=()=>{cmpExClose();cmpPractice(null);};
+  o.scrollTop=0;window.scrollTo(0,0);}
+
+/* Safety net (Dec 13): a few generators could emit the same choice twice — sometimes a second
+   copy of the CORRECT answer, so tapping it was marked wrong. Drop duplicates, keep the answer. */
+(function(){const seen=new WeakSet();
+  const dedupe=q=>{if(!q||!Array.isArray(q.c)||typeof q.a!=='number')return q;
+    const out=[],keep=[];q.c.forEach((v,i)=>{const k=String(v);if(out.indexOf(k)<0){out.push(k);keep.push(i);}});
+    if(keep.length===q.c.length)return q;
+    const ansVal=String(q.c[q.a]);let na=out.indexOf(ansVal);if(na<0)return q;
+    return {...q,c:keep.map(i=>q.c[i]),a:na};};
+  const wrap=g=>{if(!g||typeof g.f!=='function'||seen.has(g))return;seen.add(g);
+    const of=g.f;g.f=function(){return dedupe(of.apply(this,arguments));};};
+  if(typeof MATHX!=='undefined')MATHX.forEach(wrap);
+  if(typeof FOCUS_MATH!=='undefined')FOCUS_MATH.forEach(wrap);
+})();
 function sheetGate(msg){let c=$('codeCard');if(!c){$('home').querySelector('.cloudst').insertAdjacentHTML('afterend','<div class="card" id="codeCard" style="border:3px solid #1f5f99"></div>');c=$('codeCard');}
   c.innerHTML=`<b>🔑 Family code</b><div class="note" style="margin:4px 0 8px">Type the family code to load your progress and keep it saved. Ask Dad if you don't know it.</div>
    <input id="codeIn" autocomplete="off" autocapitalize="off" style="font-size:17px;padding:8px;border:2px solid #b9c6da;border-radius:8px;width:60%;max-width:240px"> <button class="mini" id="codeGo" style="font-size:16px;padding:8px 16px">Go</button>
